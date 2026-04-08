@@ -20,26 +20,26 @@ pipeline {
 
         stage('Build WAR') {
             steps {
-                sh 'mvn clean package'
+                bat 'mvn clean package'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t sample-webapp .'
+                bat 'docker build -t %IMAGE_NAME% .'
             }
         }
 
         stage('Stop Old Container') {
             steps {
-                sh 'docker stop sample-webapp-container || true'
-                sh 'docker rm   sample-webapp-container || true'
+                bat 'docker stop %CONTAINER_NAME% || exit 0'
+                bat 'docker rm %CONTAINER_NAME% || exit 0'
             }
         }
 
         stage('Run Container') {
             steps {
-                sh 'docker run -d -p 8087:8080 --name sample-webapp-container sample-webapp'
+                bat 'docker run -d -p 8087:8080 --name %CONTAINER_NAME% %IMAGE_NAME%'
             }
         }
     }
